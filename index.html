@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>✨ Magia Disney ✨</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Georgia", serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-image: url("https://images7.alphacoders.com/121/thumb-1920-1216965.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* box centrale */
+.container {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  padding: 45px 35px;
+  border-radius: 30px;
+  text-align: center;
+  max-width: 380px;
+  width: 88%;
+  color: #fff;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+  z-index: 10;
+}
+
+h1 {
+  margin: 0 0 18px;
+  font-size: 2.4em;
+  color: #ffd700;
+}
+
+p {
+  font-size: 1.15em;
+  line-height: 1.5;
+  margin-bottom: 32px;
+}
+
+button {
+  font-size: 1.1em;
+  padding: 15px 38px;
+  border: none;
+  border-radius: 45px;
+  background: linear-gradient(90deg, #ffd700, #ffb6c1);
+  color: #2b0a40;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 0 45px rgba(255, 215, 0, 1);
+}
+
+/* ELEMENTI CHE CADONO */
+.magic {
+  position: absolute;
+  top: -80px;
+  animation: fall linear forwards;
+  pointer-events: none;
+}
+
+.magic.text {
+  font-size: 22px;
+  color: #ffd700;
+  text-shadow: 0 0 10px black;
+  font-weight: bold;
+}
+
+.magic.img {
+  width: 80px;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(120vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* SCIMMIA */
+.monkey {
+  position: absolute;
+  width: 160px; /* più grande */
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.4s, transform 0.4s;
+  z-index: 5;
+}
+
+.monkey.show {
+  opacity: 1;
+  transform: scale(1.3);
+  z-index: 15;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Benvenuta Principessa</h1>
+
+  <p>
+    Chiudi gli occhi…<br>
+    la magia sta per iniziare ✨👑🧞
+  </p>
+
+  <button id="magicBtn">🪉 Ascolta la magia</button>
+
+  <audio id="music" src="DisneylandParisTalesofMagic(Withoutnarrator).mp3" preload="auto"></audio>
+</div>
+
+<!-- SCIMMIA -->
+<img id="monkey" class="monkey" src="abu-from-aladdin-free-vector-removebg-preview (2).png">
+
+<script>
+/* --- CONTENUTI CHE CADONO --- */
+const emojis = ["✨","⭐","💖","👑","🪄"];
+const texts = [
+  "buon sur✨",
+  "Princess 👑",
+  "Disney 💫",
+  "Sogna 💖",
+  "Retomar💛"
+];
+const fallingImages = [
+  "unnamed-removebg-preview.png",
+  "IMG_0508-removebg-preview.png",
+  "IMG_0892-removebg-preview.png"
+];
+
+function createMagic() {
+  let el;
+  const type = Math.floor(Math.random() * 3);
+
+  if (type === 0) {
+    el = document.createElement("div");
+    el.className = "magic text";
+    el.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+  } else if (type === 1) {
+    el = document.createElement("div");
+    el.className = "magic text";
+    el.innerText = texts[Math.floor(Math.random() * texts.length)];
+  } else {
+    el = document.createElement("img");
+    el.className = "magic img";
+    el.src = fallingImages[Math.floor(Math.random() * fallingImages.length)];
+  }
+
+  el.style.left = Math.random() * 90 + "vw";
+  el.style.animationDuration = (4 + Math.random() * 4) + "s";
+
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 9000);
+}
+
+/* --- SCIMMIA INTORNO AL BOX --- */
+function showMonkeyRandom() {
+  const monkey = document.getElementById("monkey");
+  const container = document.querySelector(".container");
+  const rect = container.getBoundingClientRect();
+
+  // Posizioni casuali intorno al box
+  const posOptions = [
+    { x: rect.left + Math.random() * rect.width, y: rect.top - 20 }, // sopra
+    { x: rect.left + Math.random() * rect.width, y: rect.top + rect.height + 10 }, // sotto
+    { x: rect.left - 50, y: rect.top + Math.random() * rect.height }, // sinistra
+    { x: rect.left + rect.width + 10, y: rect.top + Math.random() * rect.height } // destra
+  ];
+
+  const pos = posOptions[Math.floor(Math.random() * posOptions.length)];
+  monkey.style.left = pos.x + "px";
+  monkey.style.top = pos.y + "px";
+
+  monkey.classList.add("show");
+  setTimeout(() => monkey.classList.remove("show"), 2000);
+
+  setTimeout(showMonkeyRandom, 3000 + Math.random() * 5000);
+}
+
+/* --- AVVIO MAGIC --- */
+function startMagic() {
+  if (!window.magicInterval) {
+    window.magicInterval = setInterval(createMagic, 450);
+    showMonkeyRandom();
+  }
+}
+
+/* --- BOTTONE CLICK --- */
+document.getElementById("magicBtn").addEventListener("click", function() {
+  const audio = document.getElementById("music");
+  audio.currentTime = 0;
+  audio.play().catch(err => console.log("Errore audio:", err));
+
+  startMagic(); // avvia magia se non ancora partita
+});
+</script>
+
+</body>
+</html>
